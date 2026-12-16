@@ -37,6 +37,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -137,6 +139,7 @@ jobs:
 
       - name: Verify the starter data files were not edited
         run: |
+          git cat-file -e 922ad1fd04e555d51c0c7de3923b39558ca3b5f2^{commit}
           git diff --exit-code 922ad1fd04e555d51c0c7de3923b39558ca3b5f2 HEAD -- staff.csv units.csv DATA_DICTIONARY.md
           echo "staff.csv, units.csv and DATA_DICTIONARY.md match the Starter commit." | tee results/starter-integrity.txt
 
