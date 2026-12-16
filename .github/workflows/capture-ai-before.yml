@@ -1,0 +1,48 @@
+name: Capture Lab 14 pre-fix test evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tests_ai/**"
+      - "tests_ai_code_only/**"
+      - "prompts/ajil2.md"
+      - ".github/workflows/capture-ai-before.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pytest
+        run: python -m pip install pytest
+      - name: Capture specification-based tests before the fix
+        shell: bash
+        run: |
+          mkdir -p results
+          set +e
+          pytest tests_ai/ -v > results/pytest-ai-before.txt 2>&1
+          status=$?
+          set -e
+          cat results/pytest-ai-before.txt
+          if [ "$status" -eq 0 ]; then
+            echo "Expected specification-based tests to expose the starter defects."
+            exit 1
+          fi
+      - name: Capture code-only characterization tests
+        run: |
+          pytest tests_ai_code_only/ -v 2>&1 | tee results/pytest-ai-code-only.txt
+      - name: Save the captured output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/pytest-ai-before.txt results/pytest-ai-code-only.txt
+          git commit -m "Ажил 2a: засвараас өмнөх pytest гаралтыг хадгалах"
+          git push
