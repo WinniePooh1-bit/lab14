@@ -1,111 +1,305 @@
 #!/usr/bin/env python3
-"""
-Лаб 14, Ажил 5: өгөгдлийн чанарын дүрэмд суурилсан шалгалт.
+"""Лаб 14, Ажил 5: DATA_DICTIONARY.md-ийн дагуу ажилтны CSV шалгах."""
 
-Ажиллуулах:  python3 check_staff.py staff.csv units.csv
-Спецификаци: DATA_DICTIONARY.md
-
-Функц бүр [(мөрийн_дугаар, шалтгаан), ...] жагсаалт буцаана.
-Шалтгаан нь богино дүрмийн код байна (жишээ: "U1" эсвэл "U1 яг ижил мөр").
-Нэг мөр нэг хэмжүүрт хэд хэдэн шалтгаантай байж болно. ДҮГНЭЛТ хэсэгт мөрийг
-нэг л удаа тоолно.
-
-Зөвхөн Python стандарт сан хэрэглэхэд хангалттай (csv, re, datetime, collections).
-"""
 import csv
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
+from pathlib import Path
 
 AS_OF = date(2026, 9, 1)
+STALE_BEFORE = date(2024, 9, 1)
+
+REQUIRED_FIELDS = (
+    "staff_id", "lastname", "firstname", "unit_id", "unit_name",
+    "job_title", "education", "email", "hire_date", "updated_at",
+)
+MISSING_VALUES = {"", "-", "0", "мэдээлэл байхгүй"}
+
+JOB_TITLES = {
+    "Профессор", "Дэд профессор", "Ахлах багш", "Багш", "Туслах багш",
+    "Мэргэжилтэн", "Ахлах мэргэжилтэн", "Нягтлан бодогч", "Номын санч",
+    "Инженер", "Менежер",
+}
+EDUCATIONS = {"Бакалавр", "Магистр", "Доктор"}
+
+STAFF_ID_RE = re.compile(r"^S\d{5}$")
+CYRILLIC_NAME_RE = re.compile(r"^[А-Яа-яЁё-]+$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$")
+PHONE_RE = re.compile(r"^\d{4}$")
+ROOM_RE = re.compile(r"^\d{3}[а-яё]?$")
+
+RULE_META = {
+    "U1": ("Бүх талбараараа ижил мөрийн доод хуулбар", "Uniqueness", "Экспорт / эх систем",
+           "Давхардсан мөрийг үүсгэж буй эх хүснэгт эсвэл экспортын JOIN-ийг шалгах."),
+    "U2": ("Нэг staff_id өөр хүнд давхар олгогдсон", "Uniqueness", "Эх систем",
+           "Ажилтны үндсэн бүртгэлд ID-г нэг хүнд нэг удаа олгодог болгох."),
+    "C1": ("Заавал талбар хоосон эсвэл орлуулагч утгатай", "Completeness", "Эх систем",
+           "Эх бүртгэлийн форм дээр шаардлагатай утгыг бөглүүлж, placeholder оруулахыг хориглох."),
+    "V1": ("staff_id нь S + 5 орон хэлбэргүй", "Validity", "Эх систем",
+           "Ажилтны ID үүсгэдэг эх системийн формат шалгалтыг засах."),
+    "V2": ("И-мэйл локал@домэйн.tld хэлбэргүй", "Validity", "Эх систем",
+           "И-мэйл бүртгэх үед нэг хаяг, домэйн хэсгийн форматыг шалгах."),
+    "V3": ("Дотоод утас яг 4 орон биш", "Validity", "Экспорт / эх систем",
+           "Дотоод утасны утгыг текстээр дөрвөн оронтой хадгалж, экспортод алдагдуулахгүй байх."),
+    "V4": ("Өрөөний дугаарын формат буруу", "Validity", "Эх систем",
+           "Өрөөний дугаарыг 3 орон болон шаардлагатай бол нэг кирилл жижиг үсгээр хязгаарлах."),
+    "V5": ("Огнооны формат буруу эсвэл hire_date as-of огнооноос хойш", "Validity", "Эх систем",
+           "Огноог эх системд бодит календарийн огноо хэлбэрээр хадгалж, ирээдүйн ажилд орсон өдрийг шалгах."),
+    "S1": ("Нэр кирилл үсэг/зураасны дүрэм эсвэл зайны дүрэм зөрчсөн", "Consistency", "Эх систем",
+           "Нэрийг оруулах үеийн кирилл тэмдэгт ба зайны баталгаажуулалтыг нэмэх."),
+    "S2": ("job_title зөвшөөрөгдсөн жагсаалтад байхгүй", "Consistency", "Эх систем",
+           "Албан тушаалыг чөлөөт текстээр бус, хяналттай жагсаалтаас сонгуулах."),
+    "S3": ("education зөвшөөрөгдсөн гурван утгын аль нь ч биш", "Consistency", "Эх систем",
+           "Боловсролын түвшнийг зөвхөн тольд заасан гурван утгаар хадгалах."),
+    "A1": ("unit_id лавлахад байхгүй", "Accuracy", "Эх систем",
+           "Нэгжийн ID-г units лавлахтай гадаад түлхүүрээр холбох."),
+    "A2": ("unit_name нь unit_id-ийн лавлах нэртэй яг таарахгүй", "Accuracy", "Эх систем",
+           "unit_name-ийг гараар бичүүлэхгүй, unit_id-ээс эх системд автоматаар бөглөх."),
+    "T1": ("updated_at нь 2024-09-01-ээс өмнө", "Timeliness", "Эх систем",
+           "Ажилтны бүртгэлийг эзэмшигч нэгжээр нь шинэчилж, өөрчлөлт бүрийн огноог эх системд тэмдэглэх."),
+}
+
+
+def _text(value):
+    return (value or "").strip()
+
+
+def _is_missing(value):
+    return _text(value).casefold() in MISSING_VALUES
 
 
 def load(path):
-    """CSV-г [(мөрийн_дугаар, dict), ...] болгоно. Толгой = 1-р мөр."""
-    with open(path, encoding="utf-8", newline="") as f:
-        return [(n, r) for n, r in enumerate(csv.DictReader(f), start=2)]
+    """CSV мөрүүдийг (эх файлын мөрийн дугаар, dict) хэлбэрээр уншина."""
+    with Path(path).open("r", encoding="utf-8-sig", newline="") as handle:
+        return [
+            (line_number, row)
+            for line_number, row in enumerate(csv.DictReader(handle), start=2)
+        ]
 
 
-# ------------------------------------------------------------------ Uniqueness
 def check_uniqueness(rows):
-    """Жишээ болгож U1-ийг бичиж өгсөн. U2-ийг (staff_id зөрчил) ТА нэм."""
     found = []
-    seen = set()
-    for n, r in rows:
-        key = tuple(r.values())
-        if key in seen:
-            found.append((n, "U1 яг ижил мөр"))
-        seen.add(key)
-    # TODO U2: нэг staff_id өөр овог/нэртэй хүнд олгогдсон бол доод мөр нь зөрчил
+    seen_rows = set()
+    seen_ids = {}
+
+    for line_number, row in rows:
+        key = tuple(row.values())
+        if key in seen_rows:
+            found.append((line_number, "U1: яг ижил мөрийн доод хуулбар"))
+        seen_rows.add(key)
+
+        staff_id = _text(row.get("staff_id"))
+        person = (_text(row.get("lastname")), _text(row.get("firstname")))
+        if staff_id and staff_id in seen_ids and seen_ids[staff_id] != person:
+            found.append((line_number, "U2: staff_id өөр хүнд давхар олгогдсон"))
+        elif staff_id:
+            seen_ids.setdefault(staff_id, person)
+
     return found
 
 
-# ------------------------------------------------------------------ Completeness
 def check_completeness(rows):
-    # TODO: заавал талбар хоосон; орлуулагч утгууд ('0', '-', 'мэдээлэл байхгүй' ...)
-    return []
+    found = []
+    for line_number, row in rows:
+        for field in REQUIRED_FIELDS:
+            if _is_missing(row.get(field)):
+                found.append((line_number, f"C1: {field} утгагүй"))
+    return found
 
 
-# ------------------------------------------------------------------ Validity
+def _parse_date(value):
+    try:
+        return date.fromisoformat(_text(value))
+    except (TypeError, ValueError):
+        return None
+
+
 def check_validity(rows):
-    # TODO: email формат, нэг нүдэнд олон email, огноо, утас/өрөөний формат
-    return []
+    found = []
+    for line_number, row in rows:
+        staff_id = _text(row.get("staff_id"))
+        if not _is_missing(staff_id) and not STAFF_ID_RE.fullmatch(staff_id):
+            found.append((line_number, "V1: staff_id S + 5 орон биш"))
+
+        email = _text(row.get("email"))
+        if not _is_missing(email) and not EMAIL_RE.fullmatch(email):
+            found.append((line_number, "V2: email формат буруу"))
+
+        phone = _text(row.get("ext_phone"))
+        if phone and not _is_missing(phone) and not PHONE_RE.fullmatch(phone):
+            found.append((line_number, "V3: ext_phone яг 4 орон биш"))
+
+        room = _text(row.get("room"))
+        if room and not _is_missing(room) and not ROOM_RE.fullmatch(room):
+            found.append((line_number, "V4: room формат буруу"))
+
+        for field in ("hire_date", "updated_at"):
+            value = _text(row.get(field))
+            if _is_missing(value):
+                continue
+            parsed = _parse_date(value)
+            if parsed is None:
+                found.append((line_number, f"V5: {field} огнооны формат буруу"))
+            elif field == "hire_date" and parsed > AS_OF:
+                found.append((line_number, "V5: hire_date as-of огнооноос хойш"))
+
+    return found
 
 
-# ------------------------------------------------------------------ Consistency
 def check_consistency(rows):
-    # TODO: нэрэнд латин үсэг, илүү зай, хяналттай жагсаалтаас гадуур утга
-    return []
+    found = []
+    for line_number, row in rows:
+        for field in ("lastname", "firstname"):
+            value = _text(row.get(field))
+            if not _is_missing(value) and not CYRILLIC_NAME_RE.fullmatch(value):
+                found.append((line_number, f"S1: {field} кирилл/зураасны дүрэм зөрчсөн"))
+
+        job_title = _text(row.get("job_title"))
+        if not _is_missing(job_title) and job_title not in JOB_TITLES:
+            found.append((line_number, "S2: job_title жагсаалтад байхгүй"))
+
+        education = _text(row.get("education"))
+        if not _is_missing(education) and education not in EDUCATIONS:
+            found.append((line_number, "S3: education жагсаалтад байхгүй"))
+
+    return found
 
 
-# ------------------------------------------------------------------ Accuracy
 def check_accuracy(rows, units):
-    # TODO: units.csv лавлахтай тулгах. units = {"U01": "Компьютерийн ухааны тэнхим", ...}
-    return []
+    found = []
+    for line_number, row in rows:
+        unit_id = _text(row.get("unit_id"))
+        unit_name = _text(row.get("unit_name"))
+        if _is_missing(unit_id) or _is_missing(unit_name):
+            continue
+
+        if unit_id not in units:
+            found.append((line_number, "A1: unit_id лавлахад байхгүй"))
+        elif unit_name != units[unit_id]:
+            found.append((line_number, "A2: unit_name лавлахтай таарахгүй"))
+
+    return found
 
 
-# ------------------------------------------------------------------ Timeliness
 def check_timeliness(rows):
-    # TODO: updated_at хуучирсан эсэх
-    return []
+    found = []
+    for line_number, row in rows:
+        value = _text(row.get("updated_at"))
+        if _is_missing(value):
+            continue
+        parsed = _parse_date(value)
+        if parsed is not None and parsed < STALE_BEFORE:
+            found.append((line_number, "T1: updated_at хуучирсан"))
+    return found
 
 
-# ------------------------------------------------------------------ De-identification
 def k_anonymity(rows, qi=("unit_id", "job_title", "education")):
-    """Хагас таниулагч (qi) хослол нь ГАНЦХАН мөрт таарч буй (k=1) мөрийн дугаарууд."""
-    # TODO (Ажил 5в)
-    return []
+    """QI хослол яг нэг мөрт таардаг мөрийн дугааруудыг буцаана."""
+    keys = {}
+    counts = Counter()
+
+    for line_number, row in rows:
+        key = tuple(_text(row.get(field)) for field in qi)
+        keys[line_number] = key
+        counts[key] += 1
+
+    return [line for line, key in keys.items() if counts[key] == 1]
 
 
-# ======================================================== өөрчлөх шаардлагагүй
-DIMENSIONS = [
-    ("Uniqueness", check_uniqueness), ("Completeness", check_completeness),
-    ("Validity", check_validity), ("Consistency", check_consistency),
-    ("Accuracy", check_accuracy), ("Timeliness", check_timeliness),
-]
+DIMENSIONS = (
+    ("Uniqueness", check_uniqueness),
+    ("Completeness", check_completeness),
+    ("Validity", check_validity),
+    ("Consistency", check_consistency),
+    ("Accuracy", check_accuracy),
+    ("Timeliness", check_timeliness),
+)
+
+
+def _write_dq_report(all_findings, total, output_path="DQ_REPORT.md"):
+    grouped = defaultdict(set)
+    examples = defaultdict(list)
+
+    for findings in all_findings.values():
+        for line_number, reason in findings:
+            code = reason.split(":", 1)[0]
+            grouped[code].add(line_number)
+            if line_number not in examples[code]:
+                examples[code].append(line_number)
+
+    lines = [
+        "# Өгөгдлийн чанарын тайлан",
+        "",
+        "Энэ тайланг check_staff.py нь DATA_DICTIONARY.md болон ажилтны CSV-ээс автоматаар үүсгэсэн.",
+        "",
+        "| Хэмжүүр | Дүрэм | Зөрчилтэй мөр | Жишээ мөр | Хаана засах вэ | Үндэслэл |",
+        "|---|---|---:|---|---|---|",
+    ]
+
+    for code in sorted(grouped):
+        description, dimension, location, reason = RULE_META[code]
+        affected = sorted(grouped[code])
+        sample = ", ".join(map(str, affected[:8]))
+        lines.append(
+            f"| {dimension} | {code}: {description} | {len(affected)} | "
+            f"{sample} | {location} | {reason} |"
+        )
+
+    lines += [
+        "",
+        f"Нийт өгөгдлийн мөр: {total}. Нэг дүрмийн хүрээнд мөрийг давхар тоолохгүй; "
+        "өөр өөр дүрмийн зөрчил нэг мөр дээр зэрэг тохиолдож болно.",
+        "",
+        "Засварын ерөнхий зарчим: боломжтой бол өгөгдлийг экспортын дараа гараар янзлахын "
+        "оронд эх бүртгэлийн систем дээр баталгаажуулалт хийх нь дараагийн хуулбаруудад "
+        "алдаа дамжих эрсдэлийг бууруулна.",
+        "",
+    ]
+    Path(output_path).write_text("\n".join(lines), encoding="utf-8")
 
 
 def run(staff_path, units_path):
     rows = load(staff_path)
-    units = {r["unit_id"]: r["unit_name"] for _, r in load(units_path)}
-    total, summary = len(rows), {}
-    for dim, fn in DIMENSIONS:
-        found = fn(rows, units) if dim == "Accuracy" else fn(rows)
-        print(f"\n== {dim} ==")
-        for n, why in found:
-            print(f"  Мөр {n}: {why}")
-        summary[dim] = len({n for n, _ in found})
+    unit_rows = load(units_path)
+    units = {_text(row.get("unit_id")): _text(row.get("unit_name")) for _, row in unit_rows}
+
+    all_findings = {}
+    summary = {}
+
+    for dimension, function in DIMENSIONS:
+        findings = function(rows, units) if dimension == "Accuracy" else function(rows)
+        all_findings[dimension] = findings
+        affected_lines = sorted({line for line, _ in findings})
+        summary[dimension] = len(affected_lines)
+
+        print(f"\n== {dimension} ==")
+        for line_number, reason in findings:
+            print(f"Мөр {line_number}: {reason}")
+        print(f"Зөрчилтэй давтагдашгүй мөр: {len(affected_lines)}")
+
+    total = len(rows)
     print(f"\nДҮГНЭЛТ (нийт {total} мөр)")
-    print(f"{'Хэмжүүр':<14}{'Зөрчилтэй мөр':>15}{'Оноо':>9}")
-    for dim, _ in DIMENSIONS:
-        b = summary[dim]
-        print(f"{dim:<14}{b:>15}{100 * (total - b) / total:>8.1f}%")
-    print(f"\nk-anonymity (unit_id, job_title, education): ганц таарах (k=1) мөр — {len(k_anonymity(rows))}")
+    print(f"{'Хэмжүүр':<16}{'Зөрчилтэй мөр':>16}{'Оноо':>10}")
+    for dimension, _ in DIMENSIONS:
+        count = summary[dimension]
+        score = 100 * (total - count) / total if total else 100
+        print(f"{dimension:<16}{count:>16}{score:>9.1f}%")
+
+    unique_lines = k_anonymity(rows)
+    print(
+        "\nk-anonymity (unit_id, job_title, education): "
+        f"k=1 мөрийн тоо {len(unique_lines)}"
+    )
+    print(f"k=1 мөрүүд: {', '.join(map(str, unique_lines))}")
+
+    _write_dq_report(all_findings, total)
+    print("\nDQ_REPORT.md файл шинэчлэгдлээ.")
     return summary
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        sys.exit("Хэрэглээ: python3 check_staff.py staff.csv units.csv")
+        raise SystemExit("Хэрэглээ: python3 check_staff.py staff.csv units.csv")
     run(sys.argv[1], sys.argv[2])
