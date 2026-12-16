@@ -67,7 +67,7 @@ def test_validity_finds_bad_email_phone_and_future_hire_date():
 
 
 def test_validity_accepts_a_clean_row_and_valid_optional_room():
-    clean = row(room="321а", ext_phone="0042")
+    clean = row(lastname="Өлзий-Үүр", firstname="Өлзий", room="321ө", ext_phone="0042")
     assert check_validity(rows_of(clean)) == []
 
 
@@ -127,3 +127,8 @@ def test_k_anonymity_returns_no_singletons_when_every_pair_repeats():
     first = row(staff_id="S10001")
     second = row(staff_id="S10002")
     assert k_anonymity(rows_of(first, second)) == []
+
+
+def test_consistency_accepts_mongolian_cyrillic_letters_o_and_u():
+    clean = row(lastname="Өлзий", firstname="Үүр", room="321ө")
+    assert check_consistency(rows_of(clean)) == []
