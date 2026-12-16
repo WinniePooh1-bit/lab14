@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/lab14/lab14
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests_ai_code_only/test_validators_code_only.py::test_email_without_at_sign_is_rejected PASSED [ 10%]
+tests_ai_code_only/test_validators_code_only.py::test_email_with_one_at_sign_is_accepted_by_the_current_implementation PASSED [ 20%]
+tests_ai_code_only/test_validators_code_only.py::test_reserved_test_domain_is_rejected_in_lowercase PASSED [ 30%]
+tests_ai_code_only/test_validators_code_only.py::test_password_shorter_than_eight_characters_is_weak PASSED [ 40%]
+tests_ai_code_only/test_validators_code_only.py::test_eight_letters_without_digits_are_medium PASSED [ 50%]
+tests_ai_code_only/test_validators_code_only.py::test_eight_digits_without_letters_are_medium PASSED [ 60%]
+tests_ai_code_only/test_validators_code_only.py::test_password_with_letters_and_digits_is_strong PASSED [ 70%]
+tests_ai_code_only/test_validators_code_only.py::test_password_at_the_minimum_length_is_not_weak PASSED [ 80%]
+tests_ai_code_only/test_validators_code_only.py::test_password_result_is_one_of_the_three_documented_labels PASSED [ 90%]
+tests_ai_code_only/test_validators_code_only.py::test_email_function_returns_a_boolean_for_normal_string_input PASSED [100%]
+
+============================== 10 passed in 0.01s ==============================

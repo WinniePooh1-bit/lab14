@@ -1,0 +1,228 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/lab14/lab14
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[naranbat@example.edu] PASSED [  4%]
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[name@mail.example.org] PASSED [  8%]
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[first.last+qa@example.co.uk] PASSED [ 12%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[naranbat.example.edu] PASSED [ 16%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[naranbat@@example.edu] FAILED [ 20%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[@example.edu] FAILED [ 24%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@example] FAILED [ 28%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@.com] FAILED [ 32%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@domain.] FAILED [ 36%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@domain..com] FAILED [ 40%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@test.com] PASSED [ 44%]
+tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@TEST.COM] FAILED [ 48%]
+tests_ai/test_validators.py::test_domain_blocklist_is_case_insensitive FAILED [ 52%]
+tests_ai/test_validators.py::test_a_subdomain_is_not_the_reserved_test_com_domain PASSED [ 56%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[short7-weak] PASSED [ 60%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[1234567-weak] PASSED [ 64%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[abcdefgh-medium] PASSED [ 68%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[12345678-medium] PASSED [ 72%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[abc12345-strong] PASSED [ 76%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[Abc123!@-strong] PASSED [ 80%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[1234abcd-strong] PASSED [ 84%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[        -medium] PASSED [ 88%]
+tests_ai/test_validators.py::test_password_strength_changes_at_the_eight_character_boundary PASSED [ 92%]
+tests_ai/test_validators.py::test_password_with_letters_but_no_digit_is_medium PASSED [ 96%]
+tests_ai/test_validators.py::test_password_with_digits_but_no_letter_is_medium PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_rejects_addresses_that_do_not_match_the_email_specification[naranbat@@example.edu] _
+
+email = 'naranbat@@example.edu'
+
+    @pytest.mark.parametrize(
+        "email",
+        [
+            "naranbat.example.edu",
+            "naranbat@@example.edu",
+            "@example.edu",
+            "name@example",
+            "name@.com",
+            "name@domain.",
+            "name@domain..com",
+            "name@test.com",
+            "name@TEST.COM",
+        ],
+    )
+    def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+>       assert is_valid_email(email) is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('naranbat@@example.edu')
+
+tests_ai/test_validators.py:33: AssertionError
+_ test_rejects_addresses_that_do_not_match_the_email_specification[@example.edu] _
+
+email = '@example.edu'
+
+    @pytest.mark.parametrize(
+        "email",
+        [
+            "naranbat.example.edu",
+            "naranbat@@example.edu",
+            "@example.edu",
+            "name@example",
+            "name@.com",
+            "name@domain.",
+            "name@domain..com",
+            "name@test.com",
+            "name@TEST.COM",
+        ],
+    )
+    def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+>       assert is_valid_email(email) is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('@example.edu')
+
+tests_ai/test_validators.py:33: AssertionError
+_ test_rejects_addresses_that_do_not_match_the_email_specification[name@example] _
+
+email = 'name@example'
+
+    @pytest.mark.parametrize(
+        "email",
+        [
+            "naranbat.example.edu",
+            "naranbat@@example.edu",
+            "@example.edu",
+            "name@example",
+            "name@.com",
+            "name@domain.",
+            "name@domain..com",
+            "name@test.com",
+            "name@TEST.COM",
+        ],
+    )
+    def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+>       assert is_valid_email(email) is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('name@example')
+
+tests_ai/test_validators.py:33: AssertionError
+_ test_rejects_addresses_that_do_not_match_the_email_specification[name@.com] __
+
+email = 'name@.com'
+
+    @pytest.mark.parametrize(
+        "email",
+        [
+            "naranbat.example.edu",
+            "naranbat@@example.edu",
+            "@example.edu",
+            "name@example",
+            "name@.com",
+            "name@domain.",
+            "name@domain..com",
+            "name@test.com",
+            "name@TEST.COM",
+        ],
+    )
+    def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+>       assert is_valid_email(email) is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('name@.com')
+
+tests_ai/test_validators.py:33: AssertionError
+_ test_rejects_addresses_that_do_not_match_the_email_specification[name@domain.] _
+
+email = 'name@domain.'
+
+    @pytest.mark.parametrize(
+        "email",
+        [
+            "naranbat.example.edu",
+            "naranbat@@example.edu",
+            "@example.edu",
+            "name@example",
+            "name@.com",
+            "name@domain.",
+            "name@domain..com",
+            "name@test.com",
+            "name@TEST.COM",
+        ],
+    )
+    def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+>       assert is_valid_email(email) is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('name@domain.')
+
+tests_ai/test_validators.py:33: AssertionError
+_ test_rejects_addresses_that_do_not_match_the_email_specification[name@domain..com] _
+
+email = 'name@domain..com'
+
+    @pytest.mark.parametrize(
+        "email",
+        [
+            "naranbat.example.edu",
+            "naranbat@@example.edu",
+            "@example.edu",
+            "name@example",
+            "name@.com",
+            "name@domain.",
+            "name@domain..com",
+            "name@test.com",
+            "name@TEST.COM",
+        ],
+    )
+    def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+>       assert is_valid_email(email) is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('name@domain..com')
+
+tests_ai/test_validators.py:33: AssertionError
+_ test_rejects_addresses_that_do_not_match_the_email_specification[name@TEST.COM] _
+
+email = 'name@TEST.COM'
+
+    @pytest.mark.parametrize(
+        "email",
+        [
+            "naranbat.example.edu",
+            "naranbat@@example.edu",
+            "@example.edu",
+            "name@example",
+            "name@.com",
+            "name@domain.",
+            "name@domain..com",
+            "name@test.com",
+            "name@TEST.COM",
+        ],
+    )
+    def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+>       assert is_valid_email(email) is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('name@TEST.COM')
+
+tests_ai/test_validators.py:33: AssertionError
+__________________ test_domain_blocklist_is_case_insensitive ___________________
+
+    def test_domain_blocklist_is_case_insensitive():
+>       assert is_valid_email("student@TeSt.CoM") is False
+E       AssertionError: assert True is False
+E        +  where True = is_valid_email('student@TeSt.CoM')
+
+tests_ai/test_validators.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[naranbat@@example.edu] - AssertionError: assert True is False
+ +  where True = is_valid_email('naranbat@@example.edu')
+FAILED tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[@example.edu] - AssertionError: assert True is False
+ +  where True = is_valid_email('@example.edu')
+FAILED tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@example] - AssertionError: assert True is False
+ +  where True = is_valid_email('name@example')
+FAILED tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@.com] - AssertionError: assert True is False
+ +  where True = is_valid_email('name@.com')
+FAILED tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@domain.] - AssertionError: assert True is False
+ +  where True = is_valid_email('name@domain.')
+FAILED tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@domain..com] - AssertionError: assert True is False
+ +  where True = is_valid_email('name@domain..com')
+FAILED tests_ai/test_validators.py::test_rejects_addresses_that_do_not_match_the_email_specification[name@TEST.COM] - AssertionError: assert True is False
+ +  where True = is_valid_email('name@TEST.COM')
+FAILED tests_ai/test_validators.py::test_domain_blocklist_is_case_insensitive - AssertionError: assert True is False
+ +  where True = is_valid_email('student@TeSt.CoM')
+========================= 8 failed, 17 passed in 0.04s =========================
