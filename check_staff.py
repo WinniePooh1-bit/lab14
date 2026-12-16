@@ -241,10 +241,10 @@ def _write_dq_report(all_findings, total, output_path="DQ_REPORT.md"):
         "|---|---|---:|---|---|---|",
     ]
 
-    for code in sorted(grouped):
+    for code in sorted(RULE_META):
         description, dimension, location, reason = RULE_META[code]
-        affected = sorted(grouped[code])
-        sample = ", ".join(map(str, affected[:8]))
+        affected = sorted(grouped.get(code, set()))
+        sample = ", ".join(map(str, affected[:8])) if affected else "—"
         lines.append(
             f"| {dimension} | {code}: {description} | {len(affected)} | "
             f"{sample} | {location} | {reason} |"
