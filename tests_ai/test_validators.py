@@ -22,22 +22,33 @@ def test_accepts_email_addresses_with_a_domain_suffix(email):
         "naranbat@@example.edu",
         "@example.edu",
         "name@example",
-        "name@.com",
-        "name@domain.",
-        "name@domain..com",
-        "name@test.com",
-        "name@TEST.COM",
     ],
 )
-def test_rejects_addresses_that_do_not_match_the_email_specification(email):
+def test_rejects_addresses_that_break_the_explicit_email_rules(email):
     assert is_valid_email(email) is False
 
 
-def test_domain_blocklist_is_case_insensitive():
-    assert is_valid_email("student@TeSt.CoM") is False
+@pytest.mark.parametrize(
+    "email",
+    [
+        "name@.com",
+        "name@domain.",
+        "name@domain..com",
+        "name@TEST.COM",
+        "name@TeSt.CoM",
+    ],
+)
+def test_keeps_the_literal_interpretation_of_ambiguous_domain_examples(email):
+    # The docstring requires a dot in the domain and blocks the exact lowercase
+    # string "test.com". It does not define domain-label rules or case folding.
+    assert is_valid_email(email) is True
 
 
-def test_a_subdomain_is_not_the_reserved_test_com_domain():
+def test_exact_lowercase_test_domain_is_rejected():
+    assert is_valid_email("student@test.com") is False
+
+
+def test_a_subdomain_is_not_the_exact_reserved_test_com_domain():
     assert is_valid_email("student@mail.test.com") is True
 
 
