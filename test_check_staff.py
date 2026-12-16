@@ -132,3 +132,21 @@ def test_k_anonymity_returns_no_singletons_when_every_pair_repeats():
 def test_consistency_accepts_mongolian_cyrillic_letters_o_and_u():
     clean = row(lastname="Өлзий", firstname="Үүр", room="321ө")
     assert check_consistency(rows_of(clean)) == []
+
+
+def test_consistency_catches_leading_and_trailing_spaces_in_names():
+    dirty = row(lastname=" Бат", firstname="Болд ")
+    codes = {reason.split(":", 1)[0] for _, reason in check_consistency(rows_of(dirty))}
+    assert codes == {"S1"}
+
+
+def test_consistency_requires_exact_controlled_list_values():
+    dirty = row(job_title="Багш ", education="магистр")
+    codes = {reason.split(":", 1)[0] for _, reason in check_consistency(rows_of(dirty))}
+    assert {"S2", "S3"} <= codes
+
+
+def test_validity_does_not_trim_a_malformed_email_phone_or_date():
+    dirty = row(email="bold@example.edu ", ext_phone="1234 ", hire_date="2015-09-01 ")
+    codes = {reason.split(":", 1)[0] for _, reason in check_validity(rows_of(dirty))}
+    assert {"V2", "V3", "V5"} <= codes
