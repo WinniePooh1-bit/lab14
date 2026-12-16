@@ -67,7 +67,8 @@ def _text(value):
 
 
 def _is_missing(value):
-    return _text(value).casefold() in MISSING_VALUES
+    normalized = _text(value).casefold().replace("v", "ү")
+    return normalized in MISSING_VALUES
 
 
 def load(path):
@@ -111,7 +112,7 @@ def check_completeness(rows):
 
 def _parse_date(value):
     try:
-        return date.fromisoformat(_text(value))
+        return date.fromisoformat(value)
     except (TypeError, ValueError):
         return None
 
@@ -119,24 +120,24 @@ def _parse_date(value):
 def check_validity(rows):
     found = []
     for line_number, row in rows:
-        staff_id = _text(row.get("staff_id"))
+        staff_id = row.get("staff_id") or ""
         if not _is_missing(staff_id) and not STAFF_ID_RE.fullmatch(staff_id):
             found.append((line_number, "V1: staff_id S + 5 орон биш"))
 
-        email = _text(row.get("email"))
+        email = row.get("email") or ""
         if not _is_missing(email) and not EMAIL_RE.fullmatch(email):
             found.append((line_number, "V2: email формат буруу"))
 
-        phone = _text(row.get("ext_phone"))
+        phone = row.get("ext_phone") or ""
         if phone and not _is_missing(phone) and not PHONE_RE.fullmatch(phone):
             found.append((line_number, "V3: ext_phone яг 4 орон биш"))
 
-        room = _text(row.get("room"))
+        room = row.get("room") or ""
         if room and not _is_missing(room) and not ROOM_RE.fullmatch(room):
             found.append((line_number, "V4: room формат буруу"))
 
         for field in ("hire_date", "updated_at"):
-            value = _text(row.get(field))
+            value = row.get(field) or ""
             if _is_missing(value):
                 continue
             parsed = _parse_date(value)
@@ -152,15 +153,15 @@ def check_consistency(rows):
     found = []
     for line_number, row in rows:
         for field in ("lastname", "firstname"):
-            value = _text(row.get(field))
+            value = row.get(field) or ""
             if not _is_missing(value) and not CYRILLIC_NAME_RE.fullmatch(value):
                 found.append((line_number, f"S1: {field} кирилл/зураасны дүрэм зөрчсөн"))
 
-        job_title = _text(row.get("job_title"))
+        job_title = row.get("job_title") or ""
         if not _is_missing(job_title) and job_title not in JOB_TITLES:
             found.append((line_number, "S2: job_title жагсаалтад байхгүй"))
 
-        education = _text(row.get("education"))
+        education = row.get("education") or ""
         if not _is_missing(education) and education not in EDUCATIONS:
             found.append((line_number, "S3: education жагсаалтад байхгүй"))
 
@@ -170,8 +171,8 @@ def check_consistency(rows):
 def check_accuracy(rows, units):
     found = []
     for line_number, row in rows:
-        unit_id = _text(row.get("unit_id"))
-        unit_name = _text(row.get("unit_name"))
+        unit_id = row.get("unit_id") or ""
+        unit_name = row.get("unit_name") or ""
         if _is_missing(unit_id) or _is_missing(unit_name):
             continue
 
@@ -186,7 +187,7 @@ def check_accuracy(rows, units):
 def check_timeliness(rows):
     found = []
     for line_number, row in rows:
-        value = _text(row.get("updated_at"))
+        value = row.get("updated_at") or ""
         if _is_missing(value):
             continue
         parsed = _parse_date(value)
@@ -263,7 +264,7 @@ def _write_dq_report(all_findings, total, output_path="DQ_REPORT.md"):
 def run(staff_path, units_path):
     rows = load(staff_path)
     unit_rows = load(units_path)
-    units = {_text(row.get("unit_id")): _text(row.get("unit_name")) for _, row in unit_rows}
+    units = {(row.get("unit_id") or ""): (row.get("unit_name") or "") for _, row in unit_rows}
 
     all_findings = {}
     summary = {}
