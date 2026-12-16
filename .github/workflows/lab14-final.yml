@@ -1,0 +1,166 @@
+name: Lab 14 verification and evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/lab14-final.yml"
+      - "validators.py"
+      - "tests_ai/**"
+      - "tests_pw/**"
+      - "check_data.py"
+      - "users.csv"
+      - "users-bad.csv"
+      - "check_staff.py"
+      - "test_check_staff.py"
+      - "profile_staff.py"
+      - "staff.csv"
+      - "units.csv"
+      - "DATA_DICTIONARY.md"
+      - "package.json"
+      - "playwright.config.ts"
+      - "pyproject.toml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lab14-final-main
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python test dependency
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Install Node dependencies and create the lock file
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Record tool versions
+        run: |
+          mkdir -p results
+          {
+            echo "GitHub Actions runner: ubuntu-latest"
+            echo "python3 --version"
+            python3 --version
+            echo
+            echo "pytest --version"
+            pytest --version
+            echo
+            echo "node -v"
+            node -v
+            echo
+            echo "npx playwright --version"
+            npx playwright --version
+          } 2>&1 | tee results/environment.txt
+
+      - name: Run AI unit tests after the validators fix
+        run: pytest tests_ai/ -v 2>&1 | tee results/pytest-ai-after.txt
+
+      - name: Run the complete Python suite
+        run: pytest -v 2>&1 | tee results/pytest-final.txt
+
+      - name: Check the clean synthetic dataset
+        run: python3 check_data.py users.csv 2>&1 | tee results/check-v1.txt
+
+      - name: Confirm the deliberately bad dataset is rejected
+        shell: bash
+        run: |
+          set +e
+          python3 check_data.py users-bad.csv > results/check-bad.txt 2>&1
+          status=$?
+          set -e
+          cat results/check-bad.txt
+          echo "$status" > results/check-bad.exit
+          if [ "$status" -eq 0 ]; then
+            echo "The deliberately bad dataset should have failed validation."
+            exit 1
+          fi
+
+      - name: Profile the fictional staff dataset
+        run: python3 profile_staff.py staff.csv 2>&1 | tee results/staff-profile.txt
+
+      - name: Run all six staff-data quality dimensions
+        run: python3 check_staff.py staff.csv units.csv 2>&1 | tee results/check_staff.txt
+
+      - name: Playwright id locator on v1
+        run: DEMO=demo-v1.html npx playwright test -g "id локатор" 2>&1 | tee results/pw-v1.txt
+
+      - name: Confirm the old id locator breaks on v2
+        shell: bash
+        run: |
+          set +e
+          DEMO=demo-v2.html npx playwright test -g "id локатор" > results/pw-v2-broken.txt 2>&1
+          status=$?
+          set -e
+          cat results/pw-v2-broken.txt
+          if [ "$status" -eq 0 ]; then
+            echo "The old id locator was expected to fail on demo-v2.html."
+            exit 1
+          fi
+          grep -q "TimeoutError" results/pw-v2-broken.txt
+
+      - name: Run the AI-suggested self-healing locator on v2
+        run: npx playwright test -g "self-healing" 2>&1 | tee results/pw-v2-healed.txt
+
+      - name: Run the semantic locator on v1
+        run: DEMO=demo-v1.html npx playwright test -g "семантик локатор" 2>&1 | tee results/pw-semantic-v1.txt
+
+      - name: Run the semantic locator on v2
+        run: DEMO=demo-v2.html npx playwright test -g "семантик локатор" 2>&1 | tee results/pw-semantic-v2.txt
+
+      - name: Verify the starter data files were not edited
+        run: |
+          git diff --exit-code 922ad1fd04e555d51c0c7de3923b39558ca3b5f2 HEAD -- staff.csv units.csv DATA_DICTIONARY.md
+          echo "staff.csv, units.csv and DATA_DICTIONARY.md match the Starter commit." | tee results/starter-integrity.txt
+
+      - name: Save reports and package lock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json DQ_REPORT.md results/
+          if git diff --cached --quiet; then
+            echo "No generated evidence changed."
+          else
+            git commit -m "Тестийн бодит гаралт ба DQ тайлан хадгалах"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+
+      - name: Upload the full text evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab14-results
+          path: |
+            results/
+            DQ_REPORT.md
+            package-lock.json
+          if-no-files-found: warn
