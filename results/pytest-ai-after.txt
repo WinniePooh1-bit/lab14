@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/lab14/lab14
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[naranbat@example.edu] PASSED [  4%]
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[name@mail.example.org] PASSED [  8%]
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[first.last+qa@example.co.uk] PASSED [ 12%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[naranbat.example.edu] PASSED [ 16%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[naranbat@@example.edu] PASSED [ 20%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[@example.edu] PASSED [ 24%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[name@example] PASSED [ 28%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@.com] PASSED [ 32%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@domain.] PASSED [ 36%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@domain..com] PASSED [ 40%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@TEST.COM] PASSED [ 44%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@TeSt.CoM] PASSED [ 48%]
+tests_ai/test_validators.py::test_exact_lowercase_test_domain_is_rejected PASSED [ 52%]
+tests_ai/test_validators.py::test_a_subdomain_is_not_the_exact_reserved_test_com_domain PASSED [ 56%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[short7-weak] PASSED [ 60%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[1234567-weak] PASSED [ 64%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[abcdefgh-medium] PASSED [ 68%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[12345678-medium] PASSED [ 72%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[abc12345-strong] PASSED [ 76%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[Abc123!@-strong] PASSED [ 80%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[1234abcd-strong] PASSED [ 84%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[        -medium] PASSED [ 88%]
+tests_ai/test_validators.py::test_password_strength_changes_at_the_eight_character_boundary PASSED [ 92%]
+tests_ai/test_validators.py::test_password_with_letters_but_no_digit_is_medium PASSED [ 96%]
+tests_ai/test_validators.py::test_password_with_digits_but_no_letter_is_medium PASSED [100%]
+
+============================== 25 passed in 0.06s ==============================

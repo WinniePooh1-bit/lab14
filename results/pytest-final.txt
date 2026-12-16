@@ -1,0 +1,54 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/lab14/lab14
+configfile: pyproject.toml
+testpaths: tests_ai, test_check_staff.py
+collecting ... collected 44 items
+
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[naranbat@example.edu] PASSED [  2%]
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[name@mail.example.org] PASSED [  4%]
+tests_ai/test_validators.py::test_accepts_email_addresses_with_a_domain_suffix[first.last+qa@example.co.uk] PASSED [  6%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[naranbat.example.edu] PASSED [  9%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[naranbat@@example.edu] PASSED [ 11%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[@example.edu] PASSED [ 13%]
+tests_ai/test_validators.py::test_rejects_addresses_that_break_the_explicit_email_rules[name@example] PASSED [ 15%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@.com] PASSED [ 18%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@domain.] PASSED [ 20%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@domain..com] PASSED [ 22%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@TEST.COM] PASSED [ 25%]
+tests_ai/test_validators.py::test_keeps_the_literal_interpretation_of_ambiguous_domain_examples[name@TeSt.CoM] PASSED [ 27%]
+tests_ai/test_validators.py::test_exact_lowercase_test_domain_is_rejected PASSED [ 29%]
+tests_ai/test_validators.py::test_a_subdomain_is_not_the_exact_reserved_test_com_domain PASSED [ 31%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[short7-weak] PASSED [ 34%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[1234567-weak] PASSED [ 36%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[abcdefgh-medium] PASSED [ 38%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[12345678-medium] PASSED [ 40%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[abc12345-strong] PASSED [ 43%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[Abc123!@-strong] PASSED [ 45%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[1234abcd-strong] PASSED [ 47%]
+tests_ai/test_validators.py::test_password_strength_matches_the_documented_length_and_character_rules[        -medium] PASSED [ 50%]
+tests_ai/test_validators.py::test_password_strength_changes_at_the_eight_character_boundary PASSED [ 52%]
+tests_ai/test_validators.py::test_password_with_letters_but_no_digit_is_medium PASSED [ 54%]
+tests_ai/test_validators.py::test_password_with_digits_but_no_letter_is_medium PASSED [ 56%]
+test_check_staff.py::test_u1_finds_the_lower_copy_of_an_exact_duplicate PASSED [ 59%]
+test_check_staff.py::test_u1_and_u2_ignore_two_distinct_clean_records PASSED [ 61%]
+test_check_staff.py::test_u2_finds_a_staff_id_reused_for_another_person PASSED [ 63%]
+test_check_staff.py::test_completeness_finds_a_missing_required_email PASSED [ 65%]
+test_check_staff.py::test_completeness_does_not_require_optional_phone_or_room PASSED [ 68%]
+test_check_staff.py::test_validity_finds_bad_email_phone_and_future_hire_date PASSED [ 70%]
+test_check_staff.py::test_validity_accepts_a_clean_row_and_valid_optional_room PASSED [ 72%]
+test_check_staff.py::test_consistency_finds_latin_homoglyph_and_unlisted_education PASSED [ 75%]
+test_check_staff.py::test_consistency_accepts_cyrillic_name_with_a_hyphen_and_controlled_values PASSED [ 77%]
+test_check_staff.py::test_accuracy_finds_unknown_unit_and_wrong_unit_name PASSED [ 79%]
+test_check_staff.py::test_accuracy_does_not_flag_a_matching_reference_value PASSED [ 81%]
+test_check_staff.py::test_timeliness_flags_only_dates_before_the_two_year_cutoff PASSED [ 84%]
+test_check_staff.py::test_timeliness_accepts_a_recent_update_date PASSED [ 86%]
+test_check_staff.py::test_k_anonymity_returns_only_singleton_quasi_identifier_groups PASSED [ 88%]
+test_check_staff.py::test_k_anonymity_returns_no_singletons_when_every_pair_repeats PASSED [ 90%]
+test_check_staff.py::test_consistency_accepts_mongolian_cyrillic_letters_o_and_u PASSED [ 93%]
+test_check_staff.py::test_consistency_catches_leading_and_trailing_spaces_in_names PASSED [ 95%]
+test_check_staff.py::test_consistency_requires_exact_controlled_list_values PASSED [ 97%]
+test_check_staff.py::test_validity_does_not_trim_a_malformed_email_phone_or_date PASSED [100%]
+
+============================== 44 passed in 0.05s ==============================

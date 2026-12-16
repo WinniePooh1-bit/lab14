@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests_pw/login.spec.ts:10:5 › id локатор — demo-v2.html (10.1s)
+
+
+  1) [chromium] › tests_pw/login.spec.ts:10:5 › id локатор — demo-v2.html ──────────────────────────
+
+    TimeoutError: locator.click: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for locator('#loginBtn')
+
+
+      10 | test(`id локатор — ${DEMO}`, async ({ page }) => {
+      11 |   await page.goto(pageUrl(DEMO));
+    > 12 |   await page.locator('#loginBtn').click();
+         |                                   ^
+      13 | });
+      14 |
+      15 | test('self-healing локатор — demo-v2.html', async ({ page }) => {
+        at /home/runner/work/lab14/lab14/tests_pw/login.spec.ts:12:35
+
+    Error Context: test-results/login-id-локатор-—-demo-v2-html-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/login-id-локатор-—-demo-v2-html-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/login-id-локатор-—-demo-v2-html-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests_pw/login.spec.ts:10:5 › id локатор — demo-v2.html ───────────────────────────

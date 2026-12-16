@@ -1,0 +1,12 @@
+GitHub Actions runner: ubuntu-latest
+python3 --version
+Python 3.11.18
+
+pytest --version
+pytest 9.2.0
+
+node -v
+v20.20.2
+
+npx playwright --version
+Version 1.62.1

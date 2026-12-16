@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests_pw/login.spec.ts:20:5 › семантик локатор — demo-v2.html (173ms)
+
+  1 passed (755ms)
