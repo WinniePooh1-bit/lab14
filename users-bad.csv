@@ -1,0 +1,22 @@
+name,email,age,country,role
+Ariun,ariun01@example.test,22,Mongolia,student
+Bolor,bolor02@example.test,29,Mongolia,teacher
+Temuulen,bolor02@example.test,31,Japan,student
+Nomin,not-an-email,24,South Korea,designer
+Saran,saran05@example.test,200,Mongolia,analyst
+Enkhjin,enkhjin06@example.test,0,Germany,engineer
+Munkh,munkh07@example.test,19,Mongolia,student
+,khulan08@example.test,42,Canada,teacher
+Tsolmon,,26,France,designer
+Anu,anu10@example.test,,Mongolia,analyst
+Bilegt,bilegt11@example.test,21,,student
+Misheel,misheel12@example.test,38,Australia,
+Orgil,orgil13@example.test,twenty,Mongolia,teacher
+Uyanga,uyanga14example.test,45,Italy,designer
+Sukh,sukh15@@example.test,23,South Korea,student
+Delger,delger16@example.test,52,Mongolia,analyst
+Jargal,jargal17@example.test,30,Canada,engineer
+Oyun,oyun18@example.test,34,Germany,teacher
+Zaya,zaya19@example.test,25,France,student
+Bilguun,bilguun20@example.test,40,Australia,designer
+Bolor,bolor02@example.test,29,Mongolia,teacher
