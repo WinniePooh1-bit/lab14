@@ -25,10 +25,10 @@ JOB_TITLES = {
 EDUCATIONS = {"Бакалавр", "Магистр", "Доктор"}
 
 STAFF_ID_RE = re.compile(r"^S\d{5}$")
-CYRILLIC_NAME_RE = re.compile(r"^[А-Яа-яЁё-]+$")
+CYRILLIC_NAME_RE = re.compile(r"^[А-Яа-яЁёӨҮөү-]+$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$")
 PHONE_RE = re.compile(r"^\d{4}$")
-ROOM_RE = re.compile(r"^\d{3}[а-яё]?$")
+ROOM_RE = re.compile(r"^\d{3}[а-яёөү]?$")
 
 RULE_META = {
     "U1": ("Бүх талбараараа ижил мөрийн доод хуулбар", "Uniqueness", "Экспорт / эх систем",
@@ -111,9 +111,11 @@ def check_completeness(rows):
 
 
 def _parse_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return None
     try:
         return date.fromisoformat(value)
-    except (TypeError, ValueError):
+    except ValueError:
         return None
 
 
