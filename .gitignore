@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+mutants/
+node_modules/
+test-results/
+playwright-report/
+*.docx
+starter.zip
+.DS_Store
+.idea/
+.vscode/
+# package-lock.json-ыг БҮҮ нэм — npm ci түүнгүйгээр ажиллахгүй

@@ -1,0 +1,12 @@
+# Лаб 14-ийн тохиргоо — БҮҮ УСТГА.
+[tool.pytest.ini_options]
+# tests_ai/-аас "import validators" ажиллахын тулд (үгүй бол ModuleNotFoundError: No module named 'validators')
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
+testpaths = ["tests_ai", "test_check_staff.py"]
+
+# Нэмэлт даалгавар (mutmut 3.x): "mutmut run", дараа нь "mutmut results"
+[tool.mutmut]
+paths_to_mutate = ["validators.py"]
+also_copy = ["tests_ai/"]
+pytest_add_cli_args_test_selection = ["tests_ai/"]
