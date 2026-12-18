@@ -51,4 +51,4 @@ test_check_staff.py::test_consistency_catches_leading_and_trailing_spaces_in_nam
 test_check_staff.py::test_consistency_requires_exact_controlled_list_values PASSED [ 97%]
 test_check_staff.py::test_validity_does_not_trim_a_malformed_email_phone_or_date PASSED [100%]
 
-============================== 44 passed in 0.05s ==============================
+============================== 44 passed in 0.06s ==============================

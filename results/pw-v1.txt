@@ -1,6 +1,6 @@
 
 Running 1 test using 1 worker
 
-  ✓  1 [chromium] › tests_pw/login.spec.ts:10:5 › id локатор — demo-v1.html (194ms)
+  ✓  1 [chromium] › tests_pw/login.spec.ts:10:5 › id локатор — demo-v1.html (240ms)
 
-  1 passed (1.8s)
+  1 passed (3.4s)
